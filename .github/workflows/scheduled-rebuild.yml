@@ -1,0 +1,33 @@
+# OPTIONAL — hands-free scheduled publishing for HARD embargo (exact-time, the
+# page does not exist until publish time). Disabled by default: client-side
+# reveal already handles normal scheduling with no infrastructure.
+#
+# To enable:
+#   1. Create a Deploy Hook in Cloudflare Pages (Settings → Builds & deployments).
+#   2. Add it as a repo secret: CLOUDFLARE_DEPLOY_HOOK_URL.
+#   3. Uncomment the `schedule` trigger below.
+#
+# NOTE on cost: Cloudflare Pages' free tier allows ~500 builds/month. The cron
+# below runs every 30 min (~1,440/month) which EXCEEDS the free tier. Either use
+# a less frequent schedule, or replace this with a smarter trigger that only fires
+# when a post is actually due (e.g. a Cloudflare Cron Worker that checks publish
+# dates before calling the hook). Left here as a documented starting point.
+
+name: Scheduled rebuild
+
+on:
+  workflow_dispatch: {}
+  # schedule:
+  #   - cron: '*/30 * * * *'
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Cloudflare Pages deploy
+        run: |
+          if [ -z "${{ secrets.CLOUDFLARE_DEPLOY_HOOK_URL }}" ]; then
+            echo "CLOUDFLARE_DEPLOY_HOOK_URL not set — nothing to do."
+            exit 0
+          fi
+          curl -fsS -X POST "${{ secrets.CLOUDFLARE_DEPLOY_HOOK_URL }}"

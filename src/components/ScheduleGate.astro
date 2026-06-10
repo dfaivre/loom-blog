@@ -1,0 +1,21 @@
+---
+// Wraps content that should only appear once `publishAt` has passed.
+// - If already due at build time, renders the slot directly (visible, no JS).
+// - If scheduled for the future, renders a hidden wrapper that the Base layout's
+//   reveal script un-hides exactly when the time arrives (no rebuild needed).
+interface Props {
+  publishAt: Date;
+}
+const { publishAt } = Astro.props;
+const due = publishAt.getTime() <= Date.now();
+---
+
+{
+  due ? (
+    <slot />
+  ) : (
+    <div class="schedule-gate" data-publish-at={publishAt.toISOString()} hidden>
+      <slot />
+    </div>
+  )
+}

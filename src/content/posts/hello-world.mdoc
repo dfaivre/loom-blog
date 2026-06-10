@@ -1,0 +1,26 @@
+---
+title: Hello, world
+summary: The first post on Loom — and a quick tour of how this blog works.
+publishedAt: 2026-06-01T09:00:00.000Z
+draft: true
+tags:
+  - meta
+  - astro
+---
+Welcome to **Loom** — a personal dev blog built with [Astro](https://astro.build) and [Keystatic](https://keystatic.com).
+
+## How it works
+
+- Posts are markdown files in this repo, edited through the Keystatic admin at `/keystatic` while running `npm run dev`.
+- Drafts are never built, so they're genuinely private.
+- Scheduled posts (a future *publish on* date) are revealed client-side at the exact moment — no rebuild needed.
+
+## Code looks like this
+
+```ts
+function greet(name: string): string {
+  return `Hello, ${name}!`;
+}
+```
+
+That's it. Edit this post or delete it and write your own.

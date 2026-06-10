@@ -1,0 +1,48 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import TagList from '../../components/TagList.astro';
+import CommentSection from '../../components/CommentSection.astro';
+import { getBuildablePosts } from '../../lib/publish';
+import { SITE } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const posts = await getBuildablePosts();
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+
+const tags = await getCollection('tags');
+const tagNames = Object.fromEntries(tags.map((t) => [t.id, t.data.name]));
+
+const { title, summary, publishedAt, tags: postTags, blueskyUri } = post.data;
+const isScheduled = publishedAt.getTime() > Date.now();
+const dateLabel = publishedAt.toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+const canonicalUrl = new URL(`/posts/${post.id}`, SITE.url).href;
+---
+
+<Base title={title} description={summary || SITE.description}>
+  <article>
+    <header class="mb-6">
+      <h1 class="text-3xl font-bold tracking-tight">{title}</h1>
+      <p class="mt-2 text-sm text-slate-400">
+        <time datetime={publishedAt.toISOString()}>{dateLabel}</time>
+        {isScheduled && <span class="ml-2 rounded bg-amber-100 px-2 py-0.5 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">⏳ Scheduled</span>}
+      </p>
+      <div class="mt-3"><TagList tags={postTags} tagNames={tagNames} /></div>
+    </header>
+
+    <div class="prose max-w-none"><Content /></div>
+
+    <CommentSection title={title} url={canonicalUrl} blueskyUri={blueskyUri} />
+  </article>
+</Base>

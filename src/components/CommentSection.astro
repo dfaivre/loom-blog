@@ -1,0 +1,63 @@
+---
+import { atUriToWebUrl } from '../lib/crosspost/bluesky';
+import { xShareIntent } from '../lib/crosspost/x';
+
+// v1: show "discuss / share" links. The Bluesky thread for `blueskyUri` is where
+// comments live. v1.5: import getBlueskyReplies(blueskyUri) and render the thread
+// here (the URI is already stored on the post — no schema change needed).
+interface Props {
+  title: string;
+  url: string;
+  blueskyUri?: string;
+}
+const { title, url, blueskyUri } = Astro.props;
+const blueskyWebUrl = blueskyUri ? atUriToWebUrl(blueskyUri) : undefined;
+const xUrl = xShareIntent({ title, url });
+---
+
+<section class="mt-12 border-t border-slate-200 pt-8 dark:border-slate-800">
+  <h2 class="mb-3 text-lg font-semibold">Comments &amp; discussion</h2>
+  {
+    blueskyWebUrl ? (
+      <p class="text-slate-600 dark:text-slate-400">
+        Replies to{' '}
+        <a
+          href={blueskyWebUrl}
+          class="font-medium text-sky-600 hover:underline"
+          target="_blank"
+          rel="noopener"
+        >
+          this post on Bluesky
+        </a>{' '}
+        are the comment thread. Jump in there.
+      </p>
+    ) : (
+      <p class="text-slate-600 dark:text-slate-400">
+        This post hasn't been cross-posted yet — once it's on Bluesky, the reply
+        thread shows up here.
+      </p>
+    )
+  }
+  <div class="mt-4 flex flex-wrap gap-3 text-sm">
+    {
+      blueskyWebUrl && (
+        <a
+          href={blueskyWebUrl}
+          class="rounded-md bg-sky-600 px-3 py-1.5 font-medium text-white hover:bg-sky-700"
+          target="_blank"
+          rel="noopener"
+        >
+          Discuss on Bluesky
+        </a>
+      )
+    }
+    <a
+      href={xUrl}
+      class="rounded-md border border-slate-300 px-3 py-1.5 font-medium hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
+      target="_blank"
+      rel="noopener"
+    >
+      Share on X
+    </a>
+  </div>
+</section>

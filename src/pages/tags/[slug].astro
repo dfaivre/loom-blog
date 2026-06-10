@@ -1,0 +1,35 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getBuildablePosts } from '../../lib/publish';
+
+export async function getStaticPaths() {
+  const tags = await getCollection('tags');
+  const posts = await getBuildablePosts();
+
+  return tags
+    .map((tag) => ({
+      tag,
+      posts: posts.filter((p) => p.data.tags.includes(tag.id)),
+    }))
+    .filter((entry) => entry.posts.length > 0)
+    .map(({ tag, posts }) => ({
+      params: { slug: tag.id },
+      props: { tagName: tag.data.name, posts },
+    }));
+}
+
+const { tagName, posts } = Astro.props;
+const tags = await getCollection('tags');
+const tagNames = Object.fromEntries(tags.map((t) => [t.id, t.data.name]));
+---
+
+<Base title={`#${tagName}`}>
+  <h1 class="mb-6 text-2xl font-bold tracking-tight">
+    <span class="text-slate-400">#</span>{tagName}
+  </h1>
+  <div>
+    {posts.map((post) => <PostCard post={post} tagNames={tagNames} />)}
+  </div>
+</Base>

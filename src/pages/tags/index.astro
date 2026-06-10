@@ -1,0 +1,42 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getBuildablePosts } from '../../lib/publish';
+
+const tags = await getCollection('tags');
+const posts = await getBuildablePosts();
+
+// Count posts per tag (only tags that have at least one buildable post).
+const counts = new Map<string, number>();
+for (const post of posts) {
+  for (const slug of post.data.tags) {
+    counts.set(slug, (counts.get(slug) ?? 0) + 1);
+  }
+}
+const used = tags
+  .filter((t) => counts.has(t.id))
+  .sort((a, b) => (counts.get(b.id) ?? 0) - (counts.get(a.id) ?? 0));
+---
+
+<Base title="Tags">
+  <h1 class="mb-6 text-2xl font-bold tracking-tight">Tags</h1>
+  {
+    used.length === 0 ? (
+      <p class="text-slate-500">No tags yet.</p>
+    ) : (
+      <ul class="flex flex-wrap gap-3">
+        {used.map((t) => (
+          <li>
+            <a
+              href={`/tags/${t.id}`}
+              class="rounded-full bg-slate-100 px-3 py-1 text-sm font-medium text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            >
+              #{t.data.name}
+              <span class="ml-1 text-slate-400">{counts.get(t.id)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</Base>

@@ -1,0 +1,18 @@
+# build output
+dist/
+.output/
+
+# dependencies
+node_modules/
+
+# astro
+.astro/
+
+# secrets / env
+.env
+.env.*
+!.env.example
+
+# logs & os
+*.log
+.DS_Store

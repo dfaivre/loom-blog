@@ -1,0 +1,30 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PostCard from '../components/PostCard.astro';
+import { getBuildablePosts } from '../lib/publish';
+import { SITE } from '../lib/site';
+
+const posts = await getBuildablePosts();
+const tags = await getCollection('tags');
+const tagNames = Object.fromEntries(tags.map((t) => [t.id, t.data.name]));
+---
+
+<Base>
+  <section class="mb-8">
+    <h1 class="text-2xl font-bold tracking-tight">{SITE.title}</h1>
+    <p class="mt-1 text-slate-500">{SITE.description}</p>
+  </section>
+
+  {
+    posts.length === 0 ? (
+      <p class="text-slate-500">No posts yet. Run <code>npm run dev</code> and visit <code>/keystatic</code> to write one.</p>
+    ) : (
+      <div>
+        {posts.map((post) => (
+          <PostCard post={post} tagNames={tagNames} />
+        ))}
+      </div>
+    )
+  }
+</Base>

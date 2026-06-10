@@ -1,0 +1,73 @@
+---
+import { SITE } from '../lib/site';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = SITE.description } = Astro.props;
+const pageTitle = title ? `${title} · ${SITE.title}` : SITE.title;
+---
+
+<!doctype html>
+<html lang="en" class="h-full">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={SITE.title}
+      href="/rss.xml"
+    />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="generator" content={Astro.generator} />
+  </head>
+  <body
+    class="min-h-full bg-white text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-200"
+  >
+    <div class="mx-auto flex min-h-screen max-w-2xl flex-col px-5">
+      <header class="flex items-center justify-between py-8">
+        <a href="/" class="text-lg font-bold tracking-tight">{SITE.title}</a>
+        <nav class="flex gap-4 text-sm text-slate-500">
+          <a href="/" class="hover:text-slate-900 dark:hover:text-white">Home</a>
+          <a href="/tags" class="hover:text-slate-900 dark:hover:text-white">Tags</a>
+          <a href="/rss.xml" class="hover:text-slate-900 dark:hover:text-white">RSS</a>
+        </nav>
+      </header>
+
+      <main class="flex-1">
+        <slot />
+      </main>
+
+      <footer class="border-t border-slate-200 py-8 text-sm text-slate-500 dark:border-slate-800">
+        © {new Date().getFullYear()} {SITE.author}. Built with Astro &amp; Keystatic.
+      </footer>
+    </div>
+
+    {/* Client-side schedule reveal: shows scheduled posts the instant they're due. */}
+    <script>
+      function revealDue() {
+        const now = Date.now();
+        document
+          .querySelectorAll<HTMLElement>('.schedule-gate[hidden]')
+          .forEach((el) => {
+            const at = el.dataset.publishAt;
+            if (!at) return;
+            const ts = new Date(at).getTime();
+            if (now >= ts) {
+              el.hidden = false;
+            } else if (ts - now < 86_400_000) {
+              // Within 24h: flip it exactly on time without a reload.
+              setTimeout(() => (el.hidden = false), ts - now);
+            }
+          });
+      }
+      revealDue();
+    </script>
+  </body>
+</html>
